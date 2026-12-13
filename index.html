@@ -138,6 +138,17 @@ h1,h2,h3,p{margin:0}
 @keyframes glint{0%,100%{opacity:0;transform:scale(.4) rotate(0deg)}50%{opacity:.8;transform:scale(1) rotate(15deg)}}
 .halo .end-dancer{margin:0}
 .end-halo{margin-top:1.6rem}
+
+/* Cuenta regresiva */
+.count{margin:1.6rem auto 0}
+.cd-t{font-style:italic;font-size:1.1em;margin-bottom:.5rem}
+.cd-g{display:flex;justify-content:center;gap:.55rem}
+.cd-g>div{min-width:3.7rem;padding:.6rem .3rem .5rem;border:1px solid var(--gold);border-radius:.9rem;background:rgba(255,250,241,.8)}
+.cd-g b{display:block;font-size:1.9em;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.cd-g span{display:block;margin-top:.25rem;font-size:.66em;letter-spacing:.16em;text-transform:uppercase;color:#6b5a3c}
+.cd-msg{font-size:1.5em;font-weight:500}
+.cd-msg[hidden]{display:none}
+@media (max-width:360px){.cd-g{gap:.35rem}.cd-g>div{min-width:3.3rem}}
 </style>
 </head>
 <body class="locked">
@@ -194,6 +205,16 @@ h1,h2,h3,p{margin:0}
         <span class="side">7 p. m.</span>
       </div>
       <p class="year rv">2026</p>
+      <div id="count" class="count rv">
+        <p class="cd-t">Faltan</p>
+        <div class="cd-g" id="cdG">
+          <div><b id="cdD">--</b><span>días</span></div>
+          <div><b id="cdH">--</b><span>horas</span></div>
+          <div><b id="cdM">--</b><span>min</span></div>
+          <div><b id="cdS">--</b><span>seg</span></div>
+        </div>
+        <p class="cd-msg" id="cdMsg" hidden></p>
+      </div>
       <svg class="orn rv"><use href="#orn"/></svg>
       <p class="place rv">Mi residencia<br>Barrio El Bolsillo</p>
       <a id="mapBtn" class="btn rv" href="#" target="_blank" rel="noopener">Cómo llegar</a>
@@ -231,7 +252,9 @@ const CONFIG = {
   whatsapp: "573044288167",
   mensaje: "Hola, María del Mar. ¡Muchas gracias por la invitación!\n\nPor medio de este mensaje, confirmo mi asistencia a la celebración de tus quince años.\n\n¡Será un placer acompañarte en este día tan especial!",
   mapa: "https://www.google.com/maps/place/Cra.+13+%23+25-4,+Ovejas,+Sucre/@9.5275233,-75.2320904,827m/data=!3m2!1e3!4b1!4m6!3m5!1s0x8e5926dcbae068ad:0xda5ab29769b02c2a!8m2!3d9.527518!4d-75.2295101!16s%2Fg%2F11x05n4d80",
-  volumen: 0.45
+  volumen: 0.45,
+  // Fecha y hora del evento (hora de Colombia, UTC-5)
+  fecha: "2026-12-26T19:00:00-05:00"
 };
 const SRC = (function(){var s=document.getElementById("aud-b64").textContent.trim(),b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:"audio/mpeg"}));})();
 
@@ -322,6 +345,26 @@ const SRC = (function(){var s=document.getElementById("aud-b64").textContent.tri
     $("gSeats").textContent = gCupos ? (gCupos === 1 ? "1 cupo reservado" : gCupos + " cupos reservados") : "";
     $("guest").hidden = false;
   }
+
+  /* ---------- Cuenta regresiva ---------- */
+  const meta = new Date(CONFIG.fecha).getTime();
+  const p2 = (n) => String(n).padStart(2, "0");
+  function tick() {
+    const ms = meta - Date.now();
+    if (ms <= 0) {
+      $("cdG").hidden = true; document.querySelector(".cd-t").hidden = true;
+      const m = $("cdMsg"); m.hidden = false;
+      m.textContent = ms > -12 * 3600 * 1000 ? "¡Hoy es el gran día!" : "Gracias por celebrar conmigo";
+      clearInterval(timer); return;
+    }
+    const s = Math.floor(ms / 1000);
+    $("cdD").textContent = p2(Math.floor(s / 86400));
+    $("cdH").textContent = p2(Math.floor((s % 86400) / 3600));
+    $("cdM").textContent = p2(Math.floor((s % 3600) / 60));
+    $("cdS").textContent = p2(s % 60);
+  }
+  const timer = setInterval(tick, 1000);
+  tick();
 
   /* ---------- Enlaces ---------- */
   $("mapBtn").href = CONFIG.mapa;
